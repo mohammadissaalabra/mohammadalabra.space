@@ -35,4 +35,60 @@ for en_page, pr, ar_page in PAGES:
 sm.append('</urlset>')
 write("sitemap.xml", "\n".join(sm) + "\n")
 
+# ---------------------------------------------------------------- ROBOTS
+AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-Web",
+           "Claude-SearchBot", "anthropic-ai", "PerplexityBot", "Perplexity-User",
+           "Google-Extended", "Applebot", "Applebot-Extended", "Bingbot", "CCBot",
+           "Amazonbot", "meta-externalagent", "cohere-ai", "YouBot", "DuckAssistBot",
+           "MistralAI-User"]
+robots = ["# mohammadalabra.space", "",
+          "User-agent: *", "Allow: /", "",
+          "# AI and answer-engine crawlers are welcome"]
+for bot in AI_BOTS:
+    robots += ["", "User-agent: %s" % bot, "Allow: /"]
+robots += ["", "Sitemap: %s/sitemap.xml" % BASE, ""]
+write("robots.txt", "\n".join(robots))
+
+# ---------------------------------------------------------------- LLMS.TXT
+LLM_PAGES = [
+ ("index.html", "Mohammad Alabra — home",
+  "Who he is, what he builds, and the key facts at a glance: role, location, experience, languages, availability and rate."),
+ ("work.html", "Work — AI products and platforms",
+  "The eight systems he has designed and built: AIBI Flow (Arabic/English natural language to SQL), AI Guard (generative-AI governance), Bayan (Arabic-first project management), a computer-vision platform, agentic workflow automation, AIoT monitoring, solar PV design tooling and compliance engines."),
+ ("experience.html", "Experience and skills",
+  "Career since 2005 role by role, and the full technical stack: agentic AI, LangGraph, CrewAI, RAG, computer vision, Python, FastAPI, SQL, Azure, GCP, Oracle Fusion."),
+ ("cases.html", "Case studies",
+  "Two engagements with the problem, the solution and the agreed success measures: video safety monitoring over existing cameras, and NPHIES integration with AI validation."),
+ ("about.html", "About",
+  "Background, how he engages with clients, awards (Orange Jordan CSR Award 2018, Umniah IoT Hackathon 2017), education and languages."),
+ ("contact.html", "Contact and FAQ",
+  "How to reach him, availability, regions, languages, technologies and rate, as direct question-and-answer pairs."),
+ ("ar.html", "النسخة العربية — الرئيسية",
+  "Arabic home page: the same profile written in Arabic for Arabic-language queries."),
+ ("ar-work.html", "النسخة العربية — المنتجات والمنصّات", "Arabic version of the work page."),
+ ("ar-experience.html", "النسخة العربية — الخبرات والمهارات", "Arabic version of the experience page."),
+ ("ar-cases.html", "النسخة العربية — دراسات الحالة", "Arabic version of the case studies."),
+ ("ar-about.html", "النسخة العربية — نبذة", "Arabic version of the about page."),
+ ("ar-contact.html", "النسخة العربية — تواصل وأسئلة شائعة", "Arabic version of the contact page and FAQ."),
+]
+llms = ["# Mohammad Alabra (محمد العبره)", "",
+        "> Solutions architect and AI systems engineer in Amman, Jordan, and Founder "
+        "and CTO of RAIOTTECH (Remal AI & IoT). He builds production AI systems for "
+        "organisations in Jordan and the Gulf: agentic AI workflows, bilingual "
+        "Arabic-English natural-language-to-SQL, generative-AI governance, computer "
+        "vision and CCTV analytics, and AIoT monitoring. Available for full-time, "
+        "contract and freelance work, remote, from 50 US dollars per hour.", "",
+        "Every page exists in English and in Arabic; the Arabic pages are listed "
+        "below and linked from each English page with hreflang.", "",
+        "## Pages", ""]
+for page, title, desc in LLM_PAGES:
+    url = "%s/%s" % (BASE, "" if page == "index.html" else page)
+    llms.append("- [%s](%s): %s" % (title, url, desc))
+llms += ["", "## Also", "",
+         "- [RAIOTTECH, his company](https://raiottech.com): the AI and IoT company he founded in October 2022.",
+         "- [LinkedIn profile](https://www.linkedin.com/in/mohammadalabra): his professional profile.",
+         "- [Sitemap](%s/sitemap.xml): every page in both languages with hreflang pairs." % BASE,
+         ""]
+write("llms.txt", "\n".join(llms))
+
 write_assets()
