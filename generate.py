@@ -7,6 +7,7 @@ import os
 from shell import BASE, TODAY, OUT, write, write_assets
 import pages_en   # noqa: F401  - writes the English pages on import
 import pages_ar   # noqa: F401  - writes the Arabic pages on import
+import pages_blog  # noqa: F401  - writes the blog index, articles and feed
 
 # ---------------------------------------------------------------- SITEMAP
 PAGES = [("", "1.0", "ar.html"),
@@ -14,7 +15,8 @@ PAGES = [("", "1.0", "ar.html"),
          ("work.html", "0.9", "ar-work.html"),
          ("cases.html", "0.8", "ar-cases.html"),
          ("experience.html", "0.8", "ar-experience.html"),
-         ("contact.html", "0.7", "ar-contact.html")]
+         ("contact.html", "0.7", "ar-contact.html"),
+         ("blog.html", "0.9", "ar-blog.html")]
 
 sm = ['<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
@@ -32,6 +34,14 @@ for en_page, pr, ar_page in PAGES:
                '    <changefreq>monthly</changefreq>',
                '    <priority>%s</priority>' % prio,
                '  </url>']
+# articles are written in one language only, so they carry no hreflang pair
+for p in pages_blog.POSTS:
+    sm += ['  <url>',
+           '    <loc>%s/%s</loc>' % (BASE, p["slug"]),
+           '    <lastmod>%s</lastmod>' % p["date"],
+           '    <changefreq>yearly</changefreq>',
+           '    <priority>0.7</priority>',
+           '  </url>']
 sm.append('</urlset>')
 write("sitemap.xml", "\n".join(sm) + "\n")
 
@@ -70,6 +80,9 @@ LLM_PAGES = [
  ("ar-cases.html", "النسخة العربية — دراسات الحالة", "Arabic version of the case studies."),
  ("ar-about.html", "النسخة العربية — نبذة", "Arabic version of the about page."),
  ("ar-contact.html", "النسخة العربية — تواصل وأسئلة شائعة", "Arabic version of the contact page and FAQ."),
+ ("blog.html", "Writing — articles index",
+  "Every article, in English and Arabic, with its date and language. Also available as RSS at /feed.xml."),
+ ("ar-blog.html", "النسخة العربية — مقالات", "Arabic index of the same articles."),
 ]
 llms = ["# Mohammad Alabra (محمد العبره)", "",
         "> Solutions architect and AI systems engineer in Amman, Jordan, and Founder "
@@ -84,11 +97,25 @@ llms = ["# Mohammad Alabra (محمد العبره)", "",
 for page, title, desc in LLM_PAGES:
     url = "%s/%s" % (BASE, "" if page == "index.html" else page)
     llms.append("- [%s](%s): %s" % (title, url, desc))
+llms += ["", "## Articles", "",
+         "Each article is published in the language it was written in; none is "
+         "machine-translated. Arabic articles are marked.", ""]
+for p in pages_blog.POSTS:
+    llms.append("- [%s](%s/%s) — %s, %s. %s"
+                % (p["title"], BASE, p["slug"], p["date"],
+                   "Arabic" if p["lang"] == "ar" else "English", p["dek"]))
 llms += ["", "## Also", "",
          "- [RAIOTTECH, his company](https://raiottech.com): the AI and IoT company he founded in October 2022.",
          "- [LinkedIn profile](https://www.linkedin.com/in/mohammadalabra): his professional profile.",
          "- [Sitemap](%s/sitemap.xml): every page in both languages with hreflang pairs." % BASE,
+         "- [RSS feed](%s/feed.xml): new articles as they are published." % BASE,
          ""]
 write("llms.txt", "\n".join(llms))
 
 write_assets()
+
+# the blog's own rules live with the blog, and are appended to the one stylesheet
+css_path = os.path.join(OUT, "assets", "site.css")
+with open(css_path, "a", encoding="utf-8") as f:
+    f.write(pages_blog.BLOG_CSS)
+print("%-18s %6d bytes (with blog rules)" % ("assets/site.css", os.path.getsize(css_path)))
