@@ -6,6 +6,10 @@ import os, json
 OUT = os.path.dirname(os.path.abspath(__file__))
 BASE = "https://www.mohammadalabra.space"
 TODAY = "2026-12-25"
+# Cloudflare Turnstile site key (public). Empty = widget off, honeypot
+# and the timing check still run. Paste the key from the Cloudflare
+# dashboard between the quotes to switch the widget on everywhere.
+TURNSTILE_SITE_KEY = ""
 
 CSS = r"""/* mohammadalabra.space - shared stylesheet */
 :root{
@@ -241,6 +245,7 @@ section{padding:clamp(46px,7vw,80px) 0}
 .field input:focus,.field textarea:focus,.field select:focus{outline:none;
   border-color:var(--accent2);box-shadow:0 0 0 3px rgba(25,163,131,.16)}
 .hp{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important}
+.ts{margin:0 0 14px;min-height:0}
 .form .btn-primary{width:100%;justify-content:center;font-size:1rem;padding:14px}
 .formnote{font-size:.79rem;color:var(--muted);margin:14px 0 0;text-align:center}
 .status{margin:14px 0 0;padding:12px 14px;border-radius:10px;font-size:.9rem;display:none}
@@ -307,14 +312,66 @@ JS = r"""(function () {
   if (!form) return;
   var status = document.getElementById('f-status');
   var send = document.getElementById('f-send');
+  var openedAt = Date.now();
+  var ar = document.documentElement.lang === 'ar';
+
+  var T = ar ? {
+    sending: 'جارٍ الإرسال…',
+    tooFast: 'لحظة من فضلك، ثم أرسل مرة أخرى.',
+    needCheck: 'أكمل فحص الأمان أولاً.',
+    ok: 'شكراً لك — وصلت رسالتك وسأردّ قريباً.',
+    err: 'تعذّر إرسال الرسالة. أعد المحاولة، أو تواصل معي عبر LinkedIn.'
+  } : {
+    sending: 'Sending…',
+    tooFast: 'Just a moment, then send again.',
+    needCheck: 'Please complete the security check first.',
+    ok: 'Thank you — your message has been sent. I will reply shortly.',
+    err: 'Sorry, the message could not be sent. Please try again, or reach me on LinkedIn.'
+  };
+
+  // Turnstile: only when a site key is configured in shell.py. The widget is
+  // inserted here rather than in the page markup so the key lives in one place.
+  var tsTag = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
+  var tsKey = tsTag && tsTag.getAttribute('data-sitekey');
+  var hasTurnstile = !!tsKey;
+  if (hasTurnstile) {
+    var holder = document.createElement('div');
+    holder.className = 'ts';
+    send.parentNode.insertBefore(holder, send);
+    var waits = 0;
+    var poll = setInterval(function () {
+      if (window.turnstile) {
+        clearInterval(poll);
+        try { window.turnstile.render(holder, { sitekey: tsKey }); }
+        catch (x) { hasTurnstile = false; }
+      } else if (++waits > 50) {          // Cloudflare blocked or offline:
+        clearInterval(poll);              // never lock a real person out of the form
+        hasTurnstile = false;
+      }
+    }, 200);
+  }
+
+  function fail(msg) {
+    status.className = 'status err';
+    status.textContent = msg;
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     status.className = 'status';
     status.textContent = '';
+
+    // A real person needs longer than this to read the form and write a message.
+    if (Date.now() - openedAt < 3500) { fail(T.tooFast); return; }
+
+    if (hasTurnstile) {
+      var tok = form.querySelector('[name="cf-turnstile-response"]');
+      if (!tok || !tok.value) { fail(T.needCheck); return; }
+    }
+
     send.disabled = true;
     var label = send.textContent;
-    send.textContent = 'Sending…';
+    send.textContent = T.sending;
 
     fetch('https://formsubmit.co/ajax/8af20102b959b5c7ff4e8e7a6267fc53', {
       method: 'POST',
@@ -325,17 +382,15 @@ JS = r"""(function () {
       .then(function (d) {
         if (d && (d.success === true || d.success === 'true')) {
           form.reset();
+          openedAt = Date.now();
+          if (window.turnstile) { try { window.turnstile.reset(); } catch (x) {} }
           status.className = 'status ok';
-          status.textContent = 'Thank you — your message has been sent. I will reply shortly.';
+          status.textContent = T.ok;
         } else {
-          status.className = 'status err';
-          status.textContent = 'Sorry, the message could not be sent. Please try again, or reach me on LinkedIn.';
+          fail(T.err);
         }
       })
-      .catch(function () {
-        status.className = 'status err';
-        status.textContent = 'Sorry, the message could not be sent. Please try again, or reach me on LinkedIn.';
-      })
+      .catch(function () { fail(T.err); })
       .then(function () { send.disabled = false; send.textContent = label; });
   });
 })();
@@ -388,6 +443,11 @@ def head(page, title, desc, extra_ld=None, lang="en", rtl=False):
     if extra_ld:
         blocks += '\n<script type="application/ld+json">\n%s\n</script>' % json.dumps(extra_ld, ensure_ascii=False, indent=1)
     canon = BASE + "/" + ("" if page == "index.html" else page)
+    turnstile = ""
+    if TURNSTILE_SITE_KEY and page in ("contact.html", "ar-contact.html"):
+        turnstile = ('\n<script src="https://challenges.cloudflare.com/turnstile/v0/api.js'
+                     '?render=explicit" data-sitekey="%s" async defer></script>'
+                     % TURNSTILE_SITE_KEY)
     other = ALT.get(page)
     alts = ""
     if other:
@@ -421,7 +481,7 @@ def head(page, title, desc, extra_ld=None, lang="en", rtl=False):
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{BASE}/img/portrait.webp">
 <link rel="icon" href="{ICON}">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css">{turnstile}
 {blocks}
 </head>
 <body>
