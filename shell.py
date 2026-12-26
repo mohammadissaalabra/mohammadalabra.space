@@ -398,12 +398,12 @@ JS = r"""(function () {
 
 NAV = [("index.html","Home"),("about.html","About"),("work.html","Work"),
        ("cases.html","Case studies"),("experience.html","Experience"),
-       ("contact.html","Contact")]
+       ("blog.html","Writing"),("contact.html","Contact")]
 
 # every page and its counterpart in the other language
 ALT = {"index.html":"ar.html", "about.html":"ar-about.html", "work.html":"ar-work.html",
        "cases.html":"ar-cases.html", "experience.html":"ar-experience.html",
-       "contact.html":"ar-contact.html"}
+       "contact.html":"ar-contact.html", "blog.html":"ar-blog.html"}
 ALT.update({v: k for k, v in list(ALT.items())})
 
 PERSON_LD = {
@@ -490,7 +490,7 @@ def head(page, title, desc, extra_ld=None, lang="en", rtl=False):
 
 NAV_AR = [("ar.html","الرئيسية"),("ar-about.html","نبذة"),("ar-work.html","المنتجات"),
           ("ar-cases.html","دراسات الحالة"),("ar-experience.html","الخبرات"),
-          ("ar-contact.html","تواصل")]
+          ("ar-blog.html","مقالات"),("ar-contact.html","تواصل")]
 
 def nav(page, ar=False):
     links = "\n".join(
@@ -548,7 +548,7 @@ FOOT = f'''<footer>
           <li><a href="about.html">About</a></li>
           <li><a href="work.html">Work</a></li>
           <li><a href="cases.html">Case studies</a></li>
-          <li><a href="experience.html">Experience</a></li>
+          <li><a href="experience.html">Experience</a></li><li><a href="blog.html">Writing</a></li>
         </ul>
       </div>
       <div>
@@ -581,7 +581,7 @@ FOOT_AR = '''<footer dir="rtl">
           <li><a href="ar-about.html">نبذة</a></li>
           <li><a href="ar-work.html">المنتجات والمنصّات</a></li>
           <li><a href="ar-cases.html">دراسات الحالة</a></li>
-          <li><a href="ar-experience.html">الخبرات والمهارات</a></li>
+          <li><a href="ar-experience.html">الخبرات والمهارات</a></li><li><a href="ar-blog.html">مقالات</a></li>
         </ul>
       </div>
       <div>
