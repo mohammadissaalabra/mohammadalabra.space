@@ -17,7 +17,7 @@ font-family:var(--mono);font-size:.71rem;letter-spacing:.06em;text-transform:upp
 .postlist h3{font-size:1.16rem;margin-bottom:6px}
 .postlist p{font-size:.93rem;color:var(--ink2);margin:0;max-width:72ch}
 .postlist li[lang="ar"] .meta,.postlist li[lang="ar"] h3,.postlist li[lang="ar"] p{direction:rtl;text-align:right}
-.postlist li[lang="ar"] h3{font-family:var(--sans);font-weight:800;line-height:1.5}
+.postlist li[lang="ar"] h3{font-family:var(--sans);font-weight:800;line-height:1.5}.postlist li[lang="en"] .meta,.postlist li[lang="en"] h3,.postlist li[lang="en"] p{direction:ltr;text-align:left}.next a[dir="ltr"]{direction:ltr;text-align:left}.next a[dir="rtl"]{direction:rtl;text-align:right}
 
 .post{max-width:72ch;margin:0 auto}
 .post h2{font-size:clamp(1.3rem,3.4vw,1.72rem);margin:36px 0 12px}
@@ -312,7 +312,7 @@ def listing(ar=False):
             '        <li lang="%s"%s><a href="%s">\n'
             '          <p class="meta"><span>%s</span><span class="lg">%s</span><span>%s</span></p>\n'
             '          <h3>%s</h3>\n          <p>%s</p>\n        </a></li>'
-            % (pl, ' dir="rtl"' if pl == "ar" else "", p["slug"],
+            % (pl, ' dir="rtl"' if pl == "ar" else ' dir="ltr"', p["slug"],
                nicedate(p["date"], pl == "ar"), lbl, mins, p["title"], p["dek"]))
     return "\n".join(rows)
 
@@ -387,7 +387,7 @@ def build_posts():
         others += [q for q in POSTS if q is not p and q["lang"] != p["lang"]]
         nxt = "\n".join(
             '      <a href="%s" lang="%s"%s><b>%s</b><span>%s</span></a>'
-            % (q["slug"], q["lang"], ' dir="rtl"' if q["lang"] == "ar" else "",
+            % (q["slug"], q["lang"], ' dir="rtl"' if q["lang"] == "ar" else ' dir="ltr"',
                q["title"], q["dek"])
             for q in others[:2])
         write(p["slug"],
