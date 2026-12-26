@@ -9,7 +9,7 @@ TODAY = "2026-12-25"
 # Cloudflare Turnstile site key (public). Empty = widget off, honeypot
 # and the timing check still run. Paste the key from the Cloudflare
 # dashboard between the quotes to switch the widget on everywhere.
-TURNSTILE_SITE_KEY = ""
+TURNSTILE_SITE_KEY = "0x4AAAAAAHCCgwn2AfRRau8S"
 
 CSS = r"""/* mohammadalabra.space - shared stylesheet */
 :root{
